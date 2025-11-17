@@ -32,7 +32,7 @@ spec:
           image: mysql:8.0
           env:
             - name: MYSQL_DATABASE
-              value: ecommerce
+              value: carrental
             - name: MYSQL_ROOT_PASSWORD
               value: root
           ports:
@@ -65,12 +65,12 @@ spec:
     spec:
       containers:
         - name: backend
-          image: srithar1234/ecommerce-backend1:v1
+          image: vuyyurusaikumar/carrental-backend1:v1
           ports:
             - containerPort: 8080
           env:
             - name: SPRING_DATASOURCE_URL
-              value: jdbc:mysql://mysql:3306/ecommerce
+              value: jdbc:mysql://mysql:3306/carrental
             - name: SPRING_DATASOURCE_USERNAME
               value: root
             - name: SPRING_DATASOURCE_PASSWORD
@@ -98,7 +98,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: srithar1234/ecommerce-frontend1:v1
+          image: vuyyurusaikumar/carrental-frontend1:v1
           ports:
             - containerPort: 8080
           env:

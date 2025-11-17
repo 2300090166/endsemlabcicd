@@ -1,22 +1,32 @@
-    # Step 1: Build stage (Node.js for React/Vite)
-    FROM node:18 AS build-stage
-    WORKDIR /app
-    
-    # Install git to allow repo cloning
-    RUN apt-get update && apt-get install -y git
-    
-    # Clone your frontend repo
-    RUN git clone https://github.com/2300090166/frontendandbackend1.git.
-    
-    RUN npm install
-    RUN npm run build
+# -----------------------------
+# Frontend Dockerfile (fixed)
+# -----------------------------
+# Step 1: Build stage (Node.js for React/Vite)
+FROM node:18 AS build-stage
+WORKDIR /app
 
-    # Step 2: Runtime stage (Tomcat for serving)
-    FROM tomcat:9-jdk17
-    RUN rm -rf /usr/local/tomcat/webapps/*
+# Install git to allow repo cloning
+RUN apt-get update && apt-get install -y git
 
-    # Copy React build output into Tomcat webapps
-    COPY --from=build-stage /app/dist /usr/local/tomcat/webapps/ecommerce
+# Clone your frontend repo
+RUN git clone https://github.com/2300090166/cicdlabfrontend.git .
 
-    EXPOSE 8082
-    CMD ["catalina.sh", "run"]
+# If you need to set a backend URL at build time, you can pass REACT_APP_BACKEND_URL as a build-arg.
+# Default below is the internal k8s service name (works in-cluster).
+ARG REACT_APP_BACKEND_URL=http://backend:8080
+ENV REACT_APP_BACKEND_URL=${REACT_APP_BACKEND_URL}
+
+RUN npm install
+# Build with the environment variable in place (Create-React-App / Vite read REACT_APP_* at build time)
+RUN REACT_APP_BACKEND_URL=${REACT_APP_BACKEND_URL} npm run build
+
+# Step 2: Runtime stage (Tomcat for serving)
+FROM tomcat:9-jdk17
+# Remove default apps
+RUN rm -rf /usr/local/tomcat/webapps/*
+
+# Copy React build output into Tomcat ROOT so app is served at '/'
+COPY --from=build-stage /app/dist /usr/local/tomcat/webapps/ROOT
+
+EXPOSE 8080
+CMD ["catalina.sh", "run"]
